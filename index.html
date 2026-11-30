@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build Your Robot in a Day 2026</title>
+<meta name="description" content="Web resmi Workshop Build Your Robot in a Day 2026 — UKM Robotika ITS × Kabinet Potentia. Spek robot line follower ESP32, program Blockly, flash firmware dari browser, dan remote Bluetooth / WiFi.">
+<meta name="theme-color" content="#1B46CA">
+<meta property="og:title" content="Build Your Robot in a Day 2026">
+<meta property="og:description" content="Rakit, program, dan kendalikan robot line follower ESP32 milikmu sendiri.">
+<meta property="og:image" content="assets/lockup.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.1.0/dist/web/install-button.js?module"></script>
+<style>
+/* Layout: navbar sticky, hero dua kolom, lalu section bergantian biru / krem. Gaya kartun garis hitam tebal seperti poster acara. */
+:root{
+  --blue:#1B46CA;--deep:#1039C4;--navy:#0B1F7A;--sky:#398AF1;--light:#65C3FB;
+  --yel:#F6D333;--red:#FB3800;--green:#01C71C;--cream:#FFF3D3;--ink:#000;--paper:#fff;--muted:#3B4566;
+  --display:"Poppins","Segoe UI",system-ui,Arial,sans-serif;
+  --r:18px;--line:4px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--blue);color:var(--ink);font-family:var(--display);font-weight:500;line-height:1.55}
+img{max-width:100%;height:auto}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.dots{background-image:radial-gradient(rgba(255,255,255,.13) 2px,transparent 2.5px);background-size:26px 26px}
+.outline{color:#fff;font-weight:900;font-style:italic;-webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000;letter-spacing:.005em}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--yel);border:var(--line) solid #000;border-radius:12px;box-shadow:0 5px 0 #000;padding:4px 16px;transform:skewX(-9deg);text-decoration:none}
+.tag>span{display:inline-block;transform:skewX(9deg);font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:4.5px #000;paint-order:stroke fill;white-space:nowrap}
+.tag.g{background:var(--green)}.tag.r{background:var(--red)}.tag.w{background:#fff}.tag.w>span{color:#000;-webkit-text-stroke:0}
+.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:900;font-style:italic;font-size:17px;color:#000;text-decoration:none;background:var(--yel);border:var(--line) solid #000;border-radius:14px;box-shadow:0 6px 0 #000;padding:12px 20px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 #000}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #000}
+.btn.g{background:var(--green);color:#fff;-webkit-text-stroke:4px #000;paint-order:stroke fill}
+.btn.r{background:var(--red);color:#fff;-webkit-text-stroke:4px #000;paint-order:stroke fill}
+.btn.w{background:#fff}
+.btn:focus-visible,.navlinks a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn svg{flex:none}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--yel)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--yel);border-bottom:var(--line) solid #000}
+nav .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand .pill{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--deep);border-radius:99px;padding:4px 14px}
+.brand img{height:30px;width:auto}
+.navlinks{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.navlinks a{font-weight:900;font-style:italic;font-size:14.5px;text-decoration:none;padding:7px 11px;border-radius:10px;border:3px solid transparent}
+.navlinks a:hover,.navlinks a.on{border-color:#000;background:#fff;box-shadow:0 3px 0 #000}
+.menuBtn{display:none;margin-left:auto;font:inherit;font-weight:900;border:3px solid #000;background:#fff;border-radius:10px;padding:6px 12px;box-shadow:0 3px 0 #000}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:46px 120px}
+.hero .rings{position:absolute;left:50%;bottom:-1100px;width:2000px;height:1500px;transform:translateX(-50%);pointer-events:none}
+.hero .rings i{position:absolute;left:50%;border:6px solid #000;border-radius:50%;transform:translateX(-50%)}
+.hero .grid{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center}
+.hero .lockup{width:100%;max-width:600px;display:block;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25))}
+.hero .robot{width:100%;max-width:560px;display:block;margin-left:auto;filter:drop-shadow(0 30px 30px rgba(0,0,30,.45))}
+.lead{color:#fff;font-weight:700;font-size:clamp(16px,2vw,19px);max-width:52ch;text-shadow:0 2px 0 #000;margin:18px 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.fact{background:#000;color:#fff;border-radius:12px;padding:7px 13px;font-weight:800;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.fact b{color:var(--yel)}
+
+/* section */
+section{position:relative;padding-block:72px}
+section.cream{background:var(--cream);border-top:var(--line) solid #000;border-bottom:var(--line) solid #000}
+section.blue{background:var(--blue)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:30px}
+.sec-head h2{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05}
+.kicker{display:inline-block;margin-bottom:12px}
+.sec-head p{margin:0;max-width:52ch;font-weight:700}
+section.blue .sec-head p{color:#fff;text-shadow:0 2px 0 #000}
+.card{background:#fff;border:var(--line) solid #000;border-radius:var(--r);box-shadow:0 7px 0 #000;padding:22px}
+.card h3{margin:0 0 6px;font-weight:900;font-style:italic;font-size:20px;line-height:1.2}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.ico{width:54px;height:54px;border-radius:14px;border:3.5px solid #000;box-shadow:0 4px 0 #000;display:flex;align-items:center;justify-content:center;margin-bottom:14px;background:var(--yel)}
+.ico.g{background:var(--green)}.ico.r{background:var(--red)}.ico.s{background:var(--light)}
+
+/* spek */
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.spec-big{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-top:26px;align-items:stretch}
+.robotcard{background:var(--blue);border:var(--line) solid #000;border-radius:var(--r);box-shadow:0 7px 0 #000;padding:18px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.robotcard{min-height:340px}
+.robotcard img{position:relative;width:auto;height:auto;max-width:92%;max-height:380px;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(0,0,30,.45))}
+.robotcard .lbl{position:absolute;left:16px;top:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:2px solid #E3E6F0;vertical-align:top}
+th{font-weight:900;font-style:italic;color:var(--deep);white-space:nowrap}
+td code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#EEF1FA;border-radius:6px;padding:1px 6px}
+.tbl{overflow-x:auto}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{position:relative;padding-top:30px}
+.step .n{position:absolute;top:-22px;left:18px;width:52px;height:52px;border-radius:50%;border:4px solid #000;box-shadow:0 4px 0 #000;display:flex;align-items:center;justify-content:center;font-weight:900;font-style:italic;font-size:22px;background:var(--yel)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{background:#fff;border:var(--line) solid #000;border-radius:var(--r);box-shadow:0 7px 0 #000;overflow:hidden}
+.panel .bar{background:#000;color:#fff;font-weight:900;font-style:italic;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.panel .bar i{width:12px;height:12px;border-radius:50%;background:var(--red)}
+.panel .bar i:nth-child(2){background:var(--yel)}.panel .bar i:nth-child(3){background:var(--green)}
+.panel .body{padding:20px}
+.panel ol,.panel ul{margin:8px 0 0;padding-left:20px}
+.panel li{margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.hint{margin-top:14px;font-size:13.5px;background:var(--cream);border:2.5px dashed #000;border-radius:12px;padding:10px 12px}
+
+/* firmware */
+.flash{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+esp-web-install-button{display:inline-block}
+esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none!important}
+.ver{display:inline-flex;gap:8px;align-items:center;font-weight:900;background:#000;color:var(--yel);border-radius:10px;padding:4px 10px;font-size:13px}
+.unsupported{display:none}
+
+/* remote */
+.remote-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:26px;align-items:center}
+.phone{width:min(320px,80vw);margin:0 auto;aspect-ratio:9/17;background:var(--blue);border:6px solid #000;border-radius:38px;box-shadow:0 10px 0 #000;position:relative;overflow:hidden;background-image:radial-gradient(rgba(255,255,255,.13) 1.6px,transparent 2px);background-size:18px 18px}
+.phone .notch{position:absolute;left:50%;top:10px;width:90px;height:18px;margin-left:-45px;background:#000;border-radius:10px}
+.phone .ph-t{position:absolute;left:18px;top:44px;font-size:18px}
+.phone .seg{position:absolute;left:16px;right:16px;top:84px;display:flex;gap:6px}
+.phone .seg span{flex:1;text-align:center;font-weight:900;font-style:italic;font-size:12px;border:3px solid #000;border-radius:10px;background:#fff;padding:6px 0;box-shadow:0 3px 0 #000}
+.phone .seg span:first-child{background:var(--yel)}
+.phone .joy{position:absolute;left:50%;top:52%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:5px solid #000;box-shadow:0 6px 0 #000;background:radial-gradient(circle,var(--light) 0 34%,var(--sky) 34% 62%,var(--deep) 62%)}
+.phone .knob{position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;border-radius:50%;background:var(--yel);border:4px solid #000;box-shadow:0 4px 0 #000;transform:translate(-50%,-50%);animation:wiggle 3.4s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-95%)}50%{transform:translate(-5%,-60%)}75%{transform:translate(-95%,-55%)}}
+.phone .stop{position:absolute;right:16px;bottom:22px;background:var(--red);border:4px solid #000;border-radius:14px;box-shadow:0 4px 0 #000;padding:8px 16px;font-size:15px}
+.phone .spd{position:absolute;left:16px;bottom:24px;width:46%;height:38px;background:#fff;border:3px solid #000;border-radius:12px;box-shadow:0 3px 0 #000}
+.phone .spd:after{content:"";position:absolute;left:10px;right:38%;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--red)}
+.oled{background:#05060A;border:5px solid #000;border-radius:14px;box-shadow:0 7px 0 #000;padding:14px 16px;font-family:ui-monospace,Consolas,monospace;color:#9FE7FF;font-size:14px;line-height:1.55;max-width:420px}
+.oled .inv{background:#9FE7FF;color:#05060A;padding:0 6px;font-weight:700}
+.oled .sel{outline:2px solid #9FE7FF;outline-offset:2px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+
+/* footer */
+footer{background:#000;color:#fff;padding-block:34px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+footer .logos{display:flex;align-items:center;gap:18px;background:#fff;border-radius:99px;padding:8px 22px;border:3px solid var(--yel)}
+footer .logos img{height:34px;width:auto}
+footer small{color:#C9CFE6}
+
+@media (max-width:980px){
+  .hero .grid,.spec-big,.duo,.flash,.remote-grid{grid-template-columns:1fr}
+  .specs,.steps{grid-template-columns:repeat(2,1fr)}
+  .feat{grid-template-columns:1fr}
+  .hero .robot{margin:0 auto}
+}
+@media (max-width:760px){
+  .menuBtn{display:block}
+  .navlinks{display:none;position:absolute;left:0;right:0;top:100%;background:var(--yel);border-bottom:4px solid #000;flex-direction:column;padding:10px max(18px,env(safe-area-inset-left,0px))}
+  .navlinks.open{display:flex}
+  .brand .pill img:nth-child(3){display:none}
+}
+@media (max-width:520px){
+  .specs,.steps{grid-template-columns:1fr}
+  .outline{-webkit-text-stroke:5px #000}
+  .btn{font-size:15px;padding:10px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}.phone .knob{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#beranda" aria-label="Beranda">
+      <span class="pill"><img src="assets/its.png" alt="ITS"><img src="assets/robotics.png" alt="ITS Robotics"><img src="assets/kabinet.png" alt="Kabinet Potentia"></span>
+    </a>
+    <button class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+    <div class="navlinks" id="navlinks">
+      <a href="#spek">Spek Robot</a>
+      <a href="#program">Program</a>
+      <a href="#firmware">Firmware</a>
+      <a href="#remote">Remote</a>
+      <a href="#unduhan">Unduhan</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero dots" id="beranda">
+  <div class="rings" aria-hidden="true">
+    <i style="width:2000px;height:2000px;top:0;background:var(--deep)"></i>
+    <i style="width:1640px;height:1640px;top:180px;background:var(--sky)"></i>
+    <i style="width:1280px;height:1280px;top:360px;background:var(--light)"></i>
+  </div>
+  <div class="wrap grid">
+    <div>
+      <img class="lockup" src="assets/lockup.png" alt="Workshop Build Your Robot in a Day" width="1100" height="537">
+      <p class="lead">Rakit, program, dan kendalikan robot <b style="color:var(--yel)">line follower ESP32</b> milik timmu sendiri. Semua yang kamu butuhkan ada di sini: spek robot, aplikasi blok, flash firmware lewat browser, dan remote Bluetooth / WiFi.</p>
+      <div class="chips">
+        <span class="tag"><span>LINE FOLLOWER</span></span>
+        <span class="tag g"><span>ESP32</span></span>
+        <span class="tag r"><span>BLOCKLY</span></span>
+      </div>
+      <div class="cta">
+        <a class="btn g" href="#program">Mulai Program</a>
+        <a class="btn" href="#firmware">Flash Firmware</a>
+        <a class="btn w" href="remote/">Buka Remote</a>
+      </div>
+      <div class="facts">
+        <span class="fact">📅 <b>Sabtu, 12 Des 2026</b></span>
+        <span class="fact">⏰ <b>07.00 – 15.00 WIB</b></span>
+        <span class="fact">📍 <b>Tower 2 ITS, Surabaya</b></span>
+      </div>
+    </div>
+    <img class="robot" src="assets/robot.png" alt="Render robot line follower workshop" width="1100" height="763">
+  </div>
+</header>
+
+<!-- SPEK -->
+<section class="cream" id="spek">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="tag kicker"><span>KENALI ROBOTMU</span></span><h2 class="outline">Spek Robot</h2></div>
+      <p>Satu papan, dua otak. Core 1 ESP32 menjalankan kontrol PID 1.000× per detik, core 0 mengurus WiFi, web, Bluetooth, dan program blokmu, jadi robot tetap responsif walau sedang diprogram.</p>
+    </div>
+    <div class="specs">
+      <div class="card"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div><h3>ESP32 DevKit</h3><p>Dual-core 240 MHz, WiFi + Bluetooth LE. Diprogram lewat browser, tanpa install.</p></div>
+      <div class="card"><div class="ico g"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><circle cx="4" cy="16" r="2"/><circle cx="9" cy="16" r="2"/><circle cx="14" cy="16" r="2"/><circle cx="19" cy="16" r="2"/><path d="M2 8h20"/></svg></div><h3>5 Sensor Garis</h3><p>Sensor analog S1–S5 di ADC1, dibaca 4 kHz per kanal dengan DMA, posisi garis ±2000.</p></div>
+      <div class="card"><div class="ico r"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><circle cx="8" cy="12" r="5"/><circle cx="8" cy="12" r="1.5"/><path d="M13 12h8M17 8v8"/></svg></div><h3>2 Motor DC</h3><p>Driver MX1508, PWM MCPWM 500 Hz. Differential drive: 2 roda belakang + caster depan.</p></div>
+      <div class="card"><div class="ico s"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M7 10h4M7 13h7M9 21h6"/></svg></div><h3>OLED 128×64</h3><p>Nama & IP robot, baterai, mode, sensor, plus menu Mode Remote.</p></div>
+    </div>
+
+    <div class="spec-big">
+      <div class="robotcard dots">
+        <span class="tag lbl"><span>BYR LINE FOLLOWER</span></span>
+        <img src="assets/robot.png" alt="Robot line follower dari belakang" loading="lazy" width="1100" height="763">
+      </div>
+      <div class="card">
+        <h3>Lembar Data</h3>
+        <div class="tbl"><table>
+          <tr><th>Mikrokontroler</th><td>ESP32 classic (DevKit 30 pin), dual-core</td></tr>
+          <tr><th>Sensor</th><td>5 sensor garis analog (S1 kiri … S5 kanan), kalibrasi otomatis</td></tr>
+          <tr><th>Penggerak</th><td>2 motor DC + driver MX1508, kecepatan 1–100% (maks. 80% tenaga)</td></tr>
+          <tr><th>Kontrol</th><td>PID 1 kHz di core 1, state machine: ikuti garis, belok, maju</td></tr>
+          <tr><th>Tampilan</th><td>OLED SSD1306 128×64 (I²C)</td></tr>
+          <tr><th>Tombol</th><td>PB1 = jalan / kalibrasi · PB2 = STOP / uji motor</td></tr>
+          <tr><th>Daya</th><td>Baterai Li-ion di holder, tegangan tampil di OLED</td></tr>
+          <tr><th>Body</th><td>Akrilik 3 mm, 175 × 195 mm</td></tr>
+          <tr><th>Konektivitas</th><td>WiFi (web Blockly, remote, OTA) & Bluetooth LE (remote)</td></tr>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3>Peta Pin ESP32</h3>
+      <div class="tbl"><table>
+        <tr><th>Fungsi</th><th>Pin</th><th>Fungsi</th><th>Pin</th></tr>
+        <tr><td>Sensor S1 / S2 / S3</td><td><code>36</code> <code>39</code> <code>34</code></td><td>Motor kiri IN1 / IN2</td><td><code>14</code> <code>27</code></td></tr>
+        <tr><td>Sensor S4 / S5</td><td><code>35</code> <code>32</code></td><td>Motor kanan IN3 / IN4</td><td><code>26</code> <code>25</code></td></tr>
+        <tr><td>Tombol PB1 / PB2</td><td><code>18</code> <code>19</code></td><td>OLED SDA / SCL</td><td><code>21</code> <code>22</code></td></tr>
+        <tr><td>Tegangan baterai</td><td><code>33</code></td><td>I²C OLED</td><td><code>0x3C</code></td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAM -->
+<section class="blue dots" id="program">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="tag g kicker"><span>PROGRAM DENGAN BLOK</span></span><h2 class="outline">LF Blockly</h2></div>
+      <p>Susun strategi lintasan dengan blok: ikuti garis, belok di perempatan, checkpoint. Coba dulu di simulator, lalu upload ke robot lewat WiFi.</p>
+    </div>
+    <div class="steps">
+      <div class="card step"><span class="n">1</span><h3>Nyalakan robot</h3><p>Sambung ke WiFi robot <b>LF-Robot-xxxx</b> (password dari panitia) atau WiFi lab. IP ada di OLED.</p></div>
+      <div class="card step"><span class="n" style="background:var(--green)">2</span><h3>Buka LF Blockly</h3><p>Unduh file <b>lf-blockly.html</b> lalu buka di Chrome laptop. Tanpa install.</p></div>
+      <div class="card step"><span class="n" style="background:var(--red)">3</span><h3>Susun blok</h3><p>Pakai mode <b>Simpel</b> dulu. Uji di <b>Simulator</b> dengan lintasan latihan.</p></div>
+      <div class="card step"><span class="n" style="background:var(--light)">4</span><h3>Upload & jalan</h3><p>Isi IP robot → <b>Upload & Jalankan</b>, atau tekan <b>PB1</b> di robot.</p></div>
+    </div>
+    <div class="duo" style="margin-top:30px">
+      <div class="panel">
+        <div class="bar"><i></i><i></i><i></i>&nbsp;lf-blockly.html</div>
+        <div class="body">
+          <h3 style="margin:0;font-weight:900;font-style:italic">Aplikasi LF Blockly</h3>
+          <ul>
+            <li>Satu file HTML (±0,9 MB), bisa dipakai offline</li>
+            <li>Simulator lintasan dengan kode kontrol yang sama seperti robot</li>
+            <li>Panel tuning PID, kalibrasi, dan log program</li>
+          </ul>
+          <div class="actions">
+            <a class="btn g" href="program/lf-blockly.html" download>Unduh LF Blockly</a>
+            <a class="btn w" href="program/lf-blockly.html" target="_blank" rel="noopener">Coba simulator online</a>
+          </div>
+          <div class="hint"><b>Kenapa harus diunduh?</b> Web ini memakai https, sedangkan robot memakai http (ws://). Browser memblokir koneksi https → http, jadi untuk upload ke robot buka file yang sudah diunduh.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="bar"><i></i><i></i><i></i>&nbsp;Contoh strategi</div>
+        <div class="body">
+          <div class="oled" style="max-width:none;font-size:13.5px;color:#C6F7C6">
+            ▶ saat mulai<br>
+            &nbsp;&nbsp;atur kecepatan <b>60</b>%<br>
+            &nbsp;&nbsp;ikuti garis sampai <b>perempatan</b><br>
+            &nbsp;&nbsp;belok <b>kiri</b><br>
+            &nbsp;&nbsp;🚩 checkpoint <b>1</b><br>
+            &nbsp;&nbsp;ikuti garis sampai <b>garis hilang</b><br>
+            &nbsp;&nbsp;berhenti
+          </div>
+          <p style="margin:14px 0 0;color:var(--muted);font-size:14.5px">Blok hanya memilih <i>apa</i> yang dilakukan robot. PID, sensor, dan motor diurus firmware secara realtime.</p>
+          <div class="actions">
+            <a class="btn" href="downloads/track-training-lfm.pdf" download>Lintasan latihan (PDF)</a>
+            <a class="btn w" href="downloads/track-training-lfm.svg" download>SVG untuk simulator</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FIRMWARE -->
+<section class="cream" id="firmware">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="tag r kicker"><span>FLASH DARI BROWSER</span></span><h2 class="outline">Firmware</h2></div>
+      <p>Pasang ulang firmware robot langsung dari web ini lewat kabel USB. Tidak perlu Arduino IDE atau PlatformIO.</p>
+    </div>
+    <div class="flash">
+      <div class="card">
+        <h3>Install lewat USB <span class="ver" id="fwVer">v—</span></h3>
+        <ol style="margin:10px 0 0;padding-left:20px;line-height:1.7">
+          <li>Pakai <b>Chrome / Edge di laptop</b> (Windows / Mac / Linux).</li>
+          <li>Sambungkan robot ke laptop dengan kabel USB data. Matikan saklar baterai.</li>
+          <li>Klik <b>Install Firmware</b>, pilih port (CP210x / CH340 / USB Serial).</li>
+          <li>Pilih <b>jangan hapus data</b> agar WiFi & kalibrasi tetap tersimpan. Tunggu ±1 menit.</li>
+        </ol>
+        <div class="actions">
+          <esp-web-install-button manifest="firmware/manifest.json" id="espBtn">
+            <button slot="activate" class="btn r">Install Firmware</button>
+            <span slot="unsupported" class="hint" style="display:block">Browser ini belum mendukung Web Serial. Pakai Chrome atau Edge di laptop.</span>
+            <span slot="not-allowed" class="hint" style="display:block">Halaman harus dibuka lewat https.</span>
+          </esp-web-install-button>
+          <a class="btn w" href="firmware/byr-lf-factory.bin" download>Unduh .bin (full)</a>
+        </div>
+        <div class="hint">Port tidak muncul? Install driver <b>CP210x</b> atau <b>CH340</b> sesuai chip USB di board, lalu cabut-pasang kabel. Kalau gagal terhubung, tahan tombol <b>BOOT</b> di ESP32 saat klik Install.</div>
+      </div>
+      <div class="card">
+        <h3>Update lewat WiFi (OTA)</h3>
+        <p>Robot sudah terhubung WiFi? Update tanpa kabel dari halaman bawaan robot.</p>
+        <ol style="margin:10px 0 0;padding-left:20px;line-height:1.7;color:var(--muted)">
+          <li>Unduh <b>byr-lf-ota.bin</b>.</li>
+          <li>Buka <span class="mono">http://IP-robot/update</span>.</li>
+          <li>Pilih file, isi password OTA dari panitia, upload.</li>
+        </ol>
+        <div class="actions"><a class="btn" href="firmware/byr-lf-ota.bin" download>Unduh firmware OTA</a></div>
+        <div class="hint"><b>Isi firmware:</b> kontrol PID 1 kHz, VM program blok, web API + WebSocket, kalibrasi, OTA, dan <b>Mode Remote</b> Bluetooth / WiFi (mulai v0.11.0).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REMOTE -->
+<section class="blue dots" id="remote">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="tag kicker"><span>MODE REMOTE</span></span><h2 class="outline">Remote Bluetooth & WiFi</h2></div>
+      <p>Kendalikan robot pakai joystick di HP. Pilih jalurnya langsung dari menu OLED di robot.</p>
+    </div>
+    <div class="remote-grid">
+      <div>
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="ph-t outline">BYR REMOTE</div>
+          <div class="seg"><span>Bluetooth</span><span>WiFi</span></div>
+          <div class="joy"><div class="knob"></div></div>
+          <div class="spd"></div>
+          <div class="stop outline">STOP</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>1 · Pilih mode di OLED robot</h3>
+          <p>Tahan <b>PB1 + PB2 bersamaan 1 detik</b>. PB1 = geser pilihan, PB2 = pilih & simpan.</p>
+          <div class="oled" style="margin-top:14px">
+            <span class="inv">MODE REMOTE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><br>
+            &nbsp;&nbsp;OFF (program blok)<br>
+            <span class="sel">&gt; BLUETOOTH&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*</span><br>
+            &nbsp;&nbsp;WIFI (web)<br>
+            BT: BYR-bf68<br>
+            PB1 geser&nbsp;&nbsp;PB2 pilih
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>2 · Buka remote & sambungkan</h3>
+          <p><b>Bluetooth:</b> buka remote dari web ini di Chrome Android / laptop → <i>Cari robot</i> → pilih <b>BYR-xxxx</b>.<br>
+             <b>WiFi:</b> HP satu jaringan dengan robot → buka <span class="mono">http://IP-robot/remote</span>, atau file remote yang diunduh.</p>
+          <div class="actions">
+            <a class="btn g" href="remote/">Buka Remote</a>
+            <a class="btn" href="remote/index.html" download="BYR-Remote.html">Unduh Remote</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="feat">
+      <div class="card"><div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></div><h3>Bluetooth LE</h3><p>Tanpa WiFi, langsung HP ↔ robot. Nama perangkat <b>BYR-xxxx</b> sama dengan nama robot di OLED.</p></div>
+      <div class="card"><div class="ico g"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1.3" fill="#000"/></svg></div><h3>WiFi WebSocket</h3><p>Lewat jaringan yang sama dengan LF Blockly. Halaman remote juga tersedia di robot: <span class="mono">/remote</span>.</p></div>
+      <div class="card"><div class="ico r"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M12 3l9 4v6c0 5-4 8-9 9-5-1-9-4-9-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Aman</h3><p>Tiap perintah berlaku 0,3 detik. Koneksi putus atau tombol STOP → robot langsung berhenti.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- UNDUHAN -->
+<section class="cream" id="unduhan">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="tag g kicker"><span>SEMUA FILE</span></span><h2 class="outline">Unduhan</h2></div>
+      <p>Simpan semua file ini di laptop timmu sebelum acara. Hotspot robot tidak punya internet.</p>
+    </div>
+    <div class="specs">
+      <a class="card" href="program/lf-blockly.html" download style="text-decoration:none"><div class="ico g"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M11 7h4v6"/></svg></div><h3>LF Blockly</h3><p>Aplikasi program blok + simulator (.html)</p></a>
+      <a class="card" href="remote/index.html" download="BYR-Remote.html" style="text-decoration:none"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="11" r="3"/></svg></div><h3>BYR Remote</h3><p>Remote joystick Bluetooth / WiFi (.html)</p></a>
+      <a class="card" href="firmware/byr-lf-factory.bin" download style="text-decoration:none"><div class="ico r"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></div><h3>Firmware</h3><p>File .bin full untuk flash USB</p></a>
+      <a class="card" href="downloads/track-training-lfm.pdf" download style="text-decoration:none"><div class="ico s"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V8a4 4 0 0 1 8 0v8a4 4 0 0 0 8 0V4"/></svg></div><h3>Lintasan Latihan</h3><p>Track training LFM (PDF & SVG)</p></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logos"><img src="assets/its.png" alt="ITS"><img src="assets/robotics.png" alt="ITS Robotics"><img src="assets/kabinet.png" alt="Kabinet Potentia"></div>
+    <div>
+      <div style="font-weight:900;font-style:italic;font-size:18px">Workshop: Build Your Robot in a Day 2026</div>
+      <small>UKM Robotika ITS × Kabinet Potentia · #StartYourRoboticsJourney</small>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // nav mobile + penanda section aktif
+  const menuBtn = document.getElementById('menuBtn'), links = document.getElementById('navlinks');
+  menuBtn.addEventListener('click', () => { const o = links.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); });
+  links.addEventListener('click', (e) => { if (e.target.tagName === 'A') { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
+  const navA = [...links.querySelectorAll('a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) navA.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section[id]').forEach((s) => io.observe(s));
+  // versi firmware dari manifest
+  fetch('firmware/manifest.json').then((r) => r.json()).then((m) => { document.getElementById('fwVer').textContent = 'v' + m.version; }).catch(() => {});
+</script>
+</body>
+</html>

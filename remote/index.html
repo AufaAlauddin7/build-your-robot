@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1B46CA">
+<title>BYR Remote</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,700;0,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1B46CA;--deep:#1039C4;--sky:#398AF1;--light:#65C3FB;--yel:#F6D333;--red:#FB3800;--green:#01C71C;--cream:#FFF3D3;--ink:#000;--paper:#fff;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--blue);color:#fff;font-family:"Poppins","Segoe UI",system-ui,Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+ background-image:radial-gradient(rgba(255,255,255,.12) 1.6px,transparent 2px);background-size:22px 22px}
+.app{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px));gap:10px;max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px}
+.title{font-weight:900;font-style:italic;font-size:22px;line-height:1;letter-spacing:.01em;-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 3px 0 #000}
+.title small{display:block;font-size:11px;letter-spacing:.14em;-webkit-text-stroke:0;text-shadow:none;color:var(--yel);margin-top:4px}
+.dot{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;background:#000;border-radius:99px;padding:6px 12px}
+.dot i{width:10px;height:10px;border-radius:50%;background:#777}
+.dot.on i{background:var(--green);box-shadow:0 0 8px var(--green)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;font:inherit;font-weight:900;font-style:italic;font-size:15px;padding:10px 6px;border:3px solid #000;border-radius:12px;background:#fff;color:#000;box-shadow:0 4px 0 #000;cursor:pointer}
+.tab[aria-selected=true]{background:var(--yel)}
+.card{background:#fff;color:#000;border:3px solid #000;border-radius:16px;box-shadow:0 5px 0 #000;padding:10px 12px}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0;font:inherit;font-size:15px;font-weight:700;border:2.5px solid #000;border-radius:10px;padding:8px 10px}
+.btn{font:inherit;font-weight:900;font-style:italic;font-size:14px;border:3px solid #000;border-radius:10px;padding:8px 14px;background:var(--green);color:#fff;box-shadow:0 3px 0 #000;cursor:pointer;white-space:nowrap;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.btn.y{background:var(--yel)}.btn.r{background:var(--red)}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 #000}
+.btn:focus-visible,.tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{font-size:12px;line-height:1.45;margin-top:6px;color:#333}
+.note b{color:var(--deep)}
+.warn{display:none;margin-top:8px;background:var(--cream);border:2.5px dashed #000;border-radius:10px;padding:8px;font-size:12.5px;font-weight:700}
+.warn.show{display:block}
+.stat{display:flex;gap:8px;flex-wrap:wrap;font-weight:800;font-size:12px}
+.stat span{background:#000;color:#fff;border-radius:8px;padding:4px 9px}
+.pad{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.joy{position:relative;width:min(78vw,340px,48vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--light) 0 34%,var(--sky) 34% 62%,var(--deep) 62%);border:5px solid #000;box-shadow:0 8px 0 #000;touch-action:none}
+.joy:before,.joy:after{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:3px;margin-left:-1.5px;background:rgba(0,0,0,.25)}
+.joy:after{transform:rotate(90deg)}
+.knob{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;margin:-17% 0 0 -17%;border-radius:50%;background:var(--yel);border:5px solid #000;box-shadow:0 5px 0 #000;display:flex;align-items:center;justify-content:center;font-weight:900;font-style:italic;font-size:14px;color:#000;transition:transform .12s;z-index:2}
+.joy.drag .knob{transition:none}
+.arr{position:absolute;font-weight:900;color:#000;font-size:18px;opacity:.55}
+.bottom{display:flex;gap:10px;align-items:stretch}
+.speed{flex:1}
+.speed label{display:flex;justify-content:space-between;font-weight:900;font-style:italic;font-size:13px}
+.speed input{width:100%;accent-color:var(--red);height:26px}
+.stop{font:inherit;font-weight:900;font-style:italic;font-size:22px;color:#fff;background:var(--red);border:4px solid #000;border-radius:16px;box-shadow:0 6px 0 #000;padding:0 22px;cursor:pointer;-webkit-text-stroke:5px #000;paint-order:stroke fill}
+.stop:active{transform:translateY(5px);box-shadow:0 1px 0 #000}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:#000;color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#F6D333" stroke="#000" stroke-width="5"/><rect x="17" y="20" width="30" height="22" rx="5" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="26" cy="31" r="4"/><circle cx="38" cy="31" r="4"/><path d="M32 20v-7" stroke="#000" stroke-width="4"/><circle cx="32" cy="11" r="3.5" fill="#FB3800" stroke="#000" stroke-width="2.5"/><rect x="21" y="44" width="22" height="7" rx="2" fill="#01C71C" stroke="#000" stroke-width="3"/></svg>
+    <div class="title">BYR REMOTE<small>BUILD YOUR ROBOT IN A DAY</small></div>
+    <div class="dot" id="dot"><i></i><span id="dotText">Terputus</span></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabBle" aria-selected="true">Bluetooth</button>
+    <button class="tab" role="tab" id="tabWifi" aria-selected="false">WiFi</button>
+  </div>
+
+  <div class="card" id="panelBle">
+    <div class="row">
+      <button class="btn" id="bleBtn">Cari robot</button>
+      <div class="stat" id="bleStat"><span>Belum terhubung</span></div>
+    </div>
+    <div class="note">Di robot: tahan <b>PB1 + PB2</b> 1 detik → pilih <b>BLUETOOTH</b> → PB2. Nama robot: <b>BYR-xxxx</b> (lihat OLED). Pakai Chrome di Android / laptop.</div>
+    <div class="warn" id="bleWarn"></div>
+  </div>
+
+  <div class="card" id="panelWifi" hidden>
+    <div class="row">
+      <input id="host" inputmode="url" autocomplete="off" spellcheck="false" placeholder="IP robot, mis. 192.168.4.1" aria-label="Alamat robot">
+      <button class="btn" id="wifiBtn">Sambung</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="stat" id="wifiStat"><span>Belum terhubung</span></div>
+      <button class="btn y" id="modeBtn" hidden style="margin-left:auto">Aktifkan WiFi remote</button>
+    </div>
+    <div class="note">HP & robot di WiFi yang sama (atau hotspot <b>LF-Robot-xxxx</b>, IP <b>192.168.4.1</b>). Cara termudah: buka <b>http://IP-robot/remote</b> langsung dari robot.</div>
+    <div class="warn" id="wifiWarn"></div>
+  </div>
+
+  <div class="pad">
+    <div class="joy" id="joy" aria-label="Joystick">
+      <span class="arr" style="left:50%;top:5%;transform:translateX(-50%)">▲</span>
+      <span class="arr" style="left:50%;bottom:5%;transform:translateX(-50%)">▼</span>
+      <span class="arr" style="left:6%;top:50%;transform:translateY(-50%)">◀</span>
+      <span class="arr" style="right:6%;top:50%;transform:translateY(-50%)">▶</span>
+      <div class="knob" id="knob">GO</div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="card speed">
+      <label for="speed"><span>KECEPATAN</span><span id="speedVal">60%</span></label>
+      <input type="range" id="speed" min="20" max="100" step="5" value="60">
+    </div>
+    <button class="stop" id="stopBtn">STOP</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const DRIVE = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  const STATUS = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  const SEND_MS = 50;              // 20x per detik (firmware: perintah berlaku 300 ms)
+  const $ = (id) => document.getElementById(id);
+
+  let tab = 'ble';
+  let joy = { x: 0, y: 0 };        // -100..100, y + = maju
+  let keys = new Set();
+  let stopFlag = false;
+
+  // ---------- UI dasar ----------
+  const toastEl = $('toast'); let toastT;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+  function setDot(on, text) { $('dot').classList.toggle('on', on); $('dotText').textContent = text; }
+  function stat(el, parts) { el.innerHTML = ''; parts.forEach(p => { const s = document.createElement('span'); s.textContent = p; el.appendChild(s); }); }
+
+  function selectTab(t) {
+    tab = t;
+    $('tabBle').setAttribute('aria-selected', t === 'ble');
+    $('tabWifi').setAttribute('aria-selected', t === 'wifi');
+    $('panelBle').hidden = t !== 'ble';
+    $('panelWifi').hidden = t !== 'wifi';
+    refreshDot();
+    try { localStorage.setItem('byr-tab', t); } catch {}
+  }
+  $('tabBle').onclick = () => selectTab('ble');
+  $('tabWifi').onclick = () => selectTab('wifi');
+
+  const speedEl = $('speed');
+  function speed() { return +speedEl.value; }
+  speedEl.oninput = () => { $('speedVal').textContent = speed() + '%'; try { localStorage.setItem('byr-speed', speedEl.value); } catch {} };
+
+  // ---------- Joystick ----------
+  const pad = $('joy'), knob = $('knob');
+  let activePointer = null;
+  function setKnob(x, y) {
+    const r = pad.clientWidth * 0.33;
+    knob.style.transform = `translate(${x / 100 * r}px, ${-y / 100 * r}px)`;
+  }
+  function fromEvent(e) {
+    const b = pad.getBoundingClientRect();
+    const r = b.width * 0.33;
+    let dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+    const d = Math.hypot(dx, dy); if (d > r) { dx = dx / d * r; dy = dy / d * r; }
+    joy = { x: Math.round(dx / r * 100), y: Math.round(-dy / r * 100) };
+    setKnob(joy.x, joy.y);
+  }
+  pad.addEventListener('pointerdown', (e) => { activePointer = e.pointerId; pad.setPointerCapture(e.pointerId); pad.classList.add('drag'); stopFlag = false; fromEvent(e); });
+  pad.addEventListener('pointermove', (e) => { if (e.pointerId === activePointer) fromEvent(e); });
+  const release = (e) => { if (e.pointerId !== activePointer) return; activePointer = null; pad.classList.remove('drag'); joy = { x: 0, y: 0 }; setKnob(0, 0); };
+  pad.addEventListener('pointerup', release); pad.addEventListener('pointercancel', release);
+
+  // Keyboard (laptop): WASD / panah, spasi = STOP
+  const KEYMAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+  addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+    if (e.code === 'Space') { e.preventDefault(); doStop(); return; }
+    if (KEYMAP[e.code]) { e.preventDefault(); keys.add(KEYMAP[e.code]); stopFlag = false; }
+  });
+  addEventListener('keyup', (e) => { if (KEYMAP[e.code]) keys.delete(KEYMAP[e.code]); });
+  function command() {
+    if (activePointer === null && keys.size) {
+      const y = (keys.has('u') ? 100 : 0) - (keys.has('d') ? 100 : 0);
+      const x = (keys.has('r') ? 100 : 0) - (keys.has('l') ? 100 : 0);
+      setKnob(x * .7, y * .7);
+      return { x, y };
+    }
+    if (activePointer === null && !keys.size) setKnob(0, 0);
+    return joy;
+  }
+
+  // ---------- Bluetooth ----------
+  let bleDev = null, bleDrive = null, bleBusy = false;
+  async function bleConnect() {
+    if (!navigator.bluetooth) {
+      const w = $('bleWarn'); w.classList.add('show');
+      w.textContent = location.protocol === 'http:' && location.hostname !== 'localhost'
+        ? 'Bluetooth butuh halaman https. Buka remote dari web workshop (GitHub Pages) atau pakai tab WiFi.'
+        : 'Browser ini belum mendukung Web Bluetooth. Pakai Chrome (Android / Windows / Mac). Di iPhone pakai aplikasi Bluefy.';
+      return;
+    }
+    if (bleDev?.gatt?.connected) { bleDev.gatt.disconnect(); return; }
+    try {
+      bleDev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }, { namePrefix: 'BYR-' }], optionalServices: [SVC] });
+      bleDev.addEventListener('gattserverdisconnected', bleLost);
+      stat($('bleStat'), ['Menyambung…']);
+      const gatt = await bleDev.gatt.connect();
+      const svc = await gatt.getPrimaryService(SVC);
+      bleDrive = await svc.getCharacteristic(DRIVE);
+      try {
+        const st = await svc.getCharacteristic(STATUS);
+        st.addEventListener('characteristicvaluechanged', (e) => {
+          const t = new TextDecoder().decode(e.target.value).split('|');
+          stat($('bleStat'), [bleDev.name || 'Robot', ...t]);
+        });
+        await st.startNotifications();
+      } catch {}
+      stat($('bleStat'), [bleDev.name || 'Robot', 'Terhubung']);
+      $('bleBtn').textContent = 'Putuskan'; $('bleWarn').classList.remove('show');
+      toast('Terhubung ke ' + (bleDev.name || 'robot'));
+      refreshDot();
+    } catch (err) {
+      if (err && err.name !== 'NotFoundError') toast('Gagal: ' + (err.message || err));
+      bleLost();
+    }
+  }
+  function bleLost() {
+    bleDrive = null; $('bleBtn').textContent = 'Cari robot';
+    stat($('bleStat'), ['Belum terhubung']); refreshDot();
+  }
+  $('bleBtn').onclick = bleConnect;
+  async function bleSend(x, y, sp, flags) {
+    if (!bleDrive || bleBusy) return;
+    bleBusy = true;
+    const buf = new Uint8Array([x & 0xff, y & 0xff, sp, flags]);
+    try { await (bleDrive.writeValueWithoutResponse ? bleDrive.writeValueWithoutResponse(buf) : bleDrive.writeValue(buf)); }
+    catch {} finally { bleBusy = false; }
+  }
+
+  // ---------- WiFi (WebSocket) ----------
+  let ws = null, wsWanted = false, wsRetry = null, wsMode = null, lastMsg = 0, nextId = 1;
+  const hostEl = $('host');
+  try { hostEl.value = localStorage.getItem('byr-host') || ''; } catch {}
+  if (!hostEl.value && location.protocol === 'http:' && location.host && !/github\.io$/.test(location.hostname)) hostEl.value = location.host;
+
+  function wsConnect() {
+    if (ws || wsWanted) { wsWanted = false; clearTimeout(wsRetry); if (ws) { ws.onclose = null; ws.close(); ws = null; } wifiLost(); return; }
+    const host = hostEl.value.trim().replace(/^\w+:\/\//, '').replace(/\/.*$/, '');
+    if (!host) { toast('Isi IP robot dulu'); hostEl.focus(); return; }
+    if (location.protocol === 'https:') {
+      const w = $('wifiWarn'); w.classList.add('show');
+      w.innerHTML = 'Halaman https tidak bisa membuka koneksi <b>ws://</b> ke robot. Buka <b>http://' + host + '/remote</b> dari robot, atau pakai file remote yang diunduh.';
+    }
+    try { localStorage.setItem('byr-host', host); } catch {}
+    wsWanted = true; hostEl.dataset.host = host; open();
+  }
+  function open() {
+    const host = hostEl.dataset.host;
+    try { ws = new WebSocket(`ws://${host}/ws`); } catch { retry(); return; }
+    stat($('wifiStat'), ['Menyambung…']);
+    ws.onopen = () => { lastMsg = performance.now(); $('wifiBtn').textContent = 'Putuskan'; $('wifiWarn').classList.remove('show'); refreshDot(); };
+    ws.onmessage = (ev) => {
+      lastMsg = performance.now();
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.type === 'hello') { wsMode = m.remote?.mode || 'off'; showWifiStat(m.info?.hostname); }
+      else if (m.type === 'telemetry') { if (m.ml !== undefined) showWifiStat(null, m); }
+      else if (m.type === 'reply') {
+        if (m.remote) { wsMode = m.remote; showWifiStat(); }
+        if (!m.ok && m.error) toast(m.error);
+      }
+    };
+    ws.onclose = () => { ws = null; wifiLost(); retry(); };
+  }
+  let wsHost = '';
+  function showWifiStat(host, t) {
+    if (host) wsHost = host;
+    const parts = [wsHost || 'Robot', 'Remote: ' + (wsMode || '?').toUpperCase()];
+    if (t) parts.push(`L${Math.round(t.ml)} R${Math.round(t.mr)}`);
+    stat($('wifiStat'), parts);
+    $('modeBtn').hidden = wsMode === 'wifi';
+    refreshDot();
+  }
+  function retry() { if (!wsWanted) return; clearTimeout(wsRetry); wsRetry = setTimeout(open, 2000); }
+  function wifiLost() { $('wifiBtn').textContent = wsWanted ? 'Putuskan' : 'Sambung'; stat($('wifiStat'), [wsWanted ? 'Menyambung ulang…' : 'Belum terhubung']); $('modeBtn').hidden = true; refreshDot(); }
+  function wsSend(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+  $('wifiBtn').onclick = wsConnect;
+  hostEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') wsConnect(); });
+  $('modeBtn').onclick = () => wsSend({ cmd: 'remote_mode', mode: 'wifi', id: nextId++ });
+  setInterval(() => { if (ws && ws.readyState === 1 && performance.now() - lastMsg > 4000) { ws.onclose = null; ws.close(); ws = null; wifiLost(); retry(); } }, 1000);
+
+  // ---------- status & loop ----------
+  function connected() { return tab === 'ble' ? !!bleDrive : !!(ws && ws.readyState === 1); }
+  function refreshDot() {
+    if (tab === 'ble') setDot(!!bleDrive, bleDrive ? (bleDev?.name || 'BLE') : 'Terputus');
+    else setDot(!!(ws && ws.readyState === 1), ws && ws.readyState === 1 ? (wsMode === 'wifi' ? 'WiFi siap' : 'Mode bukan WiFi') : 'Terputus');
+  }
+  function doStop() {
+    stopFlag = true; joy = { x: 0, y: 0 }; keys.clear(); setKnob(0, 0);
+    if (bleDrive) bleSend(0, 0, 0, 1);
+    wsSend({ cmd: 'stop' });
+    if (navigator.vibrate) navigator.vibrate(60);
+  }
+  $('stopBtn').onclick = doStop;
+
+  let idleSent = 0;
+  setInterval(() => {
+    if (!connected() || stopFlag) return;
+    const c = command();
+    const moving = c.x !== 0 || c.y !== 0;
+    // Saat diam kirim beberapa kali "0" lalu berhenti mengirim (motor berhenti sendiri).
+    if (!moving) { if (idleSent >= 3) return; idleSent++; } else idleSent = 0;
+    if (tab === 'ble') bleSend(c.x, c.y, speed(), 0);
+    else if (wsMode === 'wifi') wsSend({ cmd: 'drive', x: c.x, y: c.y, speed: speed() });
+  }, SEND_MS);
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) doStop(); });
+
+  try {
+    const s = localStorage.getItem('byr-speed'); if (s) { speedEl.value = s; }
+    const t = localStorage.getItem('byr-tab'); if (t) selectTab(t);
+  } catch {}
+  speedEl.oninput();
+  if (location.protocol === 'http:' && hostEl.value && !/github\.io$/.test(location.hostname) && location.hostname !== 'localhost') { selectTab('wifi'); }
+})();
+</script>
+</body>
+</html>

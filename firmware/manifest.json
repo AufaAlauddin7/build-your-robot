@@ -1,0 +1,16 @@
+{
+  "name": "BYR Line Follower (LF Robot Blockly)",
+  "version": "0.10.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "byr-lf-factory.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
